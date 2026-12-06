@@ -53,6 +53,7 @@ tr:last-child td{border-bottom:0}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DPE True Free FAA ACS & AKTR Code Lookup","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script src="/analytics.js"></script>
 </head>
 <body>
 <main>
@@ -104,6 +105,21 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:v
   const out = document.getElementById('results');
   const meta = document.getElementById('meta');
   let track = 'ALL';
+  let trackTimer = null;
+
+  function trackLookup(mode, count) {
+    if (!qEl.value.trim() && track === 'ALL') return;
+    if (trackTimer) clearTimeout(trackTimer);
+    trackTimer = setTimeout(() => {
+      if (typeof window.DpeTrack === 'function') {
+        window.DpeTrack('web_truedpe_acs_lookup', {
+          mode: mode,
+          track_filter: track,
+          matched_count: count
+        });
+      }
+    }, 800);
+  }
 
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const codeRe = /\b(?:PA|IR|CA)\.[IVX]+\.[A-Z]\.(?:K|R|S)\d+[a-z]?\b/gi;
@@ -119,6 +135,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:v
       const set = new Set(extracted);
       items = data.filter(r => set.has(r.c));
       meta.textContent = 'Detected ' + extracted.length + ' ACS code(s) from your input · Matched ' + items.length + ' oral element(s).';
+      trackLookup('codes', items.length);
     } else {
       const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
       items = data.filter(r => {
@@ -130,6 +147,7 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:v
       meta.textContent = raw
         ? 'Showing ' + Math.min(items.length, 40) + ' of ' + items.length + ' matching FAA ACS elements.'
         : 'Showing sample of ' + items.length + ' FAA ACS elements. Paste AKTR codes or type a topic above.';
+      trackLookup('search', items.length);
     }
     const slice = items.slice(0, 40);
     if (!slice.length) {
