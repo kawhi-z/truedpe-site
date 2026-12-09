@@ -58,8 +58,8 @@
   });
 
   var superProps = {
-    app_id: "aerooral",
-    app_name: "DPE True",
+    app_id: "truedpe",
+    app_name: "TrueDPE",
     platform: "web",
     site_host: host || "unknown",
     env: isLocal ? "debug" : "release"
@@ -87,7 +87,7 @@
 
   function inferSection(anchor) {
     if (!anchor || !anchor.closest) return "page";
-    if (anchor.closest(".hero")) return "hero";
+    if (anchor.closest(".hero, .hero-split")) return "hero";
     if (anchor.closest("header")) return "header";
     if (anchor.closest("footer")) return "footer";
     var sec = anchor.closest("section[id], div[id]");
@@ -95,7 +95,17 @@
   }
 
   document.addEventListener("click", function (ev) {
-    var target = ev.target && ev.target.closest ? ev.target.closest('a[href*="apps.apple.com/app/id6842347972"]') : null;
+    var guide = ev.target && ev.target.closest ? ev.target.closest('a.guide-dl, a[href*="guides/"]') : null;
+    if (guide) {
+      window.DpeTrack("guide_pdf_download", {
+        guide_href: guide.getAttribute("href") || "",
+        cta_text: (guide.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120),
+        cta_section: inferSection(guide),
+        page_path: (window.location && window.location.pathname) || "/"
+      });
+      return;
+    }
+    var target = ev.target && ev.target.closest ? ev.target.closest('a[href*="apps.apple.com/app/id6838196134"]') : null;
     if (!target) return;
     window.DpeTrack("web_appstore_cta_clicked", {
       cta_text: (target.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120),
