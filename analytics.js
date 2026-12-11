@@ -58,7 +58,7 @@
   });
 
   var superProps = {
-    app_id: "truedpe",
+    app_id: "aerooral",
     app_name: "DPE True",
     platform: "web",
     site_host: host || "unknown",
