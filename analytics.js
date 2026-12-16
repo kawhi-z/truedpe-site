@@ -59,7 +59,7 @@
 
   var superProps = {
     app_id: "aerooral",
-    app_name: "DPE True",
+    app_name: "PocketCheckride",
     platform: "web",
     site_host: host || "unknown",
     env: isLocal ? "debug" : "release"
